@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Destination B2 - Ultimate 3D Vocabulary</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root {
+  --bg: #050510; --glass: rgba(255,255,255,0.03); --border: rgba(255,255,255,0.08);
+  --neon-p: #b537f2; --neon-b: #00d4ff; --neon-g: #00ff88; --neon-r: #ff006e;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Space Grotesk',sans-serif; background:var(--bg); color:#fff; min-height:100vh; overflow-x:hidden; }
+.bg-fx { position:fixed; top:0; left:0; width:100%; height:100%; z-index:-2; background:radial-gradient(ellipse at 20% 50%,#1a0533 0%,transparent 50%),radial-gradient(ellipse at 80% 20%,#0d1b3e 0%,transparent 50%),var(--bg); }
+.stars { position:fixed; top:0; left:0; width:100%; height:100%; z-index:-1; pointer-events:none; }
+.star { position:absolute; background:#fff; border-radius:50%; animation:twinkle var(--d) infinite alternate; }
+@keyframes twinkle { 0%{opacity:.2;transform:scale(.8)} 100%{opacity:1;transform:scale(1.2)} }
+.nebula { position:fixed; border-radius:50%; filter:blur(80px); opacity:.3; animation:nf 20s infinite alternate ease-in-out; z-index:-1; }
+.n1 { width:600px; height:600px; background:var(--neon-p); top:-200px; left:-200px; }
+.n2 { width:500px; height:500px; background:var(--neon-b); bottom:-150px; right:-150px; animation-delay:-10s; }
+@keyframes nf { 0%{transform:translate(0,0) scale(1)} 100%{transform:translate(100px,50px) scale(1.2)} }
+
+.app { display:flex; min-height:100vh; }
+.sidebar { width:90px; background:rgba(10,10,30,.8); backdrop-filter:blur(20px); border-right:1px solid var(--border); display:flex; flex-direction:column; align-items:center; padding:30px 0; overflow-y:auto; position:sticky; top:0; height:100vh; z-index:100; }
+.logo { font-family:'Orbitron'; font-size:14px; font-weight:900; background:linear-gradient(135deg,var(--neon-p),var(--neon-b)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; margin-bottom:30px; text-align:center; letter-spacing:2px; }
+.u-btn { width:55px; height:55px; margin:8px 0; background:var(--glass); border:1px solid var(--border); border-radius:14px; color:#a0a0b8; font-family:'Orbitron'; font-weight:700; font-size:15px; cursor:pointer; transition:.4s; display:flex; align-items:center; justify-content:center; }
+.u-btn:hover { transform:translateY(-5px) scale(1.1); background:rgba(108,92,231,.2); border-color:var(--neon-p); color:#fff; }
+.u-btn.active { background:linear-gradient(135deg,#6c5ce7,var(--neon-p)); border-color:transparent; color:#fff; box-shadow:0 10px 40px rgba(108,92,231,.5); }
+
+.main { flex:1; padding:40px; overflow-y:auto; }
+.header { text-align:center; margin-bottom:60px; animation:hs 1s ease; }
+@keyframes hs { from{opacity:0;transform:translateY(-50px)} to{opacity:1;transform:translateY(0)} }
+.header h1 { font-family:'Orbitron'; font-size:52px; font-weight:900; background:linear-gradient(135deg,#fff 0%,var(--neon-b) 50%,var(--neon-p) 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; margin-bottom:15px; letter-spacing:3px; }
+.header p { font-size:18px; color:#a0a0b8; font-weight:300; }
+.cur-unit { display:inline-block; margin-top:20px; padding:10px 30px; background:var(--glass); border:1px solid var(--border); border-radius:30px; font-family:'Orbitron'; font-size:14px; color:var(--neon-b); backdrop-filter:blur(10px); }
+
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:30px; max-width:1400px; margin:0 auto; perspective:1500px; }
+.card { background:var(--glass); backdrop-filter:blur(20px); border:1px solid var(--border); border-radius:24px; padding:40px 30px; cursor:pointer; transition:.5s cubic-bezier(.175,.885,.32,1.275); position:relative; overflow:hidden; }
+.card::before { content:''; position:absolute; top:0; left:0; right:0; height:4px; background:linear-gradient(90deg,var(--c1),var(--c2)); }
+.card:hover { transform:translateY(-20px) rotateX(5deg) rotateY(-5deg); box-shadow:0 40px 80px rgba(0,0,0,.5); border-color:rgba(255,255,255,.15); }
+.card:nth-child(1){--c1:#6c5ce7;--c2:#a29bfe} .card:nth-child(2){--c1:#00cec9;--c2:#00b894} .card:nth-child(3){--c1:#ff006e;--c2:#ff6b6b} .card:nth-child(4){--c1:#fdcb6e;--c2:#f39c12}
+.icon { font-size:55px; margin-bottom:25px; display:block; filter:drop-shadow(0 0 20px rgba(255,255,255,.3)); animation:if 3s infinite ease-in-out; }
+@keyframes if { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+.card h3 { font-family:'Orbitron'; font-size:22px; font-weight:700; margin-bottom:15px; background:linear-gradient(135deg,var(--c1),var(--c2)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.card p { color:#a0a0b8; line-height:1.7; font-size:15px; }
+.tag { display:inline-block; margin-top:20px; padding:6px 16px; background:rgba(255,255,255,.05); border-radius:20px; font-size:12px; color:#a0a0b8; border:1px solid var(--border); }
+
+.modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(5,5,16,.95); backdrop-filter:blur(20px); z-index:1000; align-items:center; justify-content:center; }
+.m-content { background:linear-gradient(145deg,rgba(20,20,50,.9),rgba(10,10,30,.95)); border:1px solid var(--border); border-radius:30px; padding:50px; width:95%; max-width:1000px; max-height:90vh; overflow-y:auto; position:relative; box-shadow:0 50px 150px rgba(0,0,0,.8); animation:ms .5s cubic-bezier(.175,.885,.32,1.275); }
+@keyframes ms { from{opacity:0;transform:scale(.8) translateY(50px)} to{opacity:1;transform:scale(1) translateY(0)} }
+.m-content::-webkit-scrollbar { width:6px; } .m-content::-webkit-scrollbar-thumb { background:var(--neon-p); border-radius:6px; }
+.close { position:absolute; top:25px; right:30px; font-size:35px; cursor:pointer; color:#a0a0b8; transition:.3s; width:45px; height:45px; display:flex; align-items:center; justify-content:center; border-radius:50%; background:var(--glass); border:1px solid var(--border); }
+.close:hover { color:var(--neon-r); transform:rotate(90deg) scale(1.1); background:rgba(255,0,110,.1); }
+.m-title { font-family:'Orbitron'; font-size:28px; font-weight:900; text-align:center; margin-bottom:40px; background:linear-gradient(135deg,var(--neon-b),var(--neon-p)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+
+.tabs { display:flex; justify-content:center; gap:10px; margin-bottom:30px; flex-wrap:wrap; }
+.tab { padding:10px 20px; background:var(--glass); border:1px solid var(--border); border-radius:25px; color:#a0a0b8; cursor:pointer; transition:.3s; font-size:13px; font-weight:500; }
+.tab:hover { background:rgba(108,92,231,.1); border-color:var(--neon-p); color:#fff; }
+.tab.active { background:linear-gradient(135deg,#6c5ce7,var(--neon-p)); border-color:transparent; color:#fff; box-shadow:0 5px 20px rgba(108,92,231,.4); }
+
+/* Flashcard */
+.fc-scene { width:100%; max-width:500px; height:350px; margin:0 auto; perspective:1500px; }
+.fc-3d { width:100%; height:100%; position:relative; transform-style:preserve-3d; transition:transform .8s cubic-bezier(.175,.885,.32,1.275); cursor:pointer; }
+.fc-3d.flipped { transform:rotateY(180deg); }
+.fc-face { position:absolute; width:100%; height:100%; backface-visibility:hidden; border-radius:24px; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:40px; text-align:center; box-shadow:0 30px 60px rgba(0,0,0,.5); }
+.fc-front { background:linear-gradient(135deg,#6c5ce7 0%,#a29bfe 50%,#00cec9 100%); border:2px solid rgba(255,255,255,.2); }
+.fc-back { background:linear-gradient(135deg,#00b894 0%,#00cec9 50%,#0984e3 100%); border:2px solid rgba(255,255,255,.2); transform:rotateY(180deg); }
+.fc-word { font-family:'Orbitron'; font-size:32px; font-weight:900; color:#fff; margin-bottom:15px; text-shadow:0 4px 20px rgba(0,0,0,.3); }
+.fc-hint { font-size:16px; color:rgba(255,255,255,.8); font-weight:300; }
+.fc-ctrls { display:flex; justify-content:center; align-items:center; gap:30px; margin-top:40px; }
+.nav-btn { width:65px; height:65px; border-radius:50%; border:2px solid var(--border); background:var(--glass); color:#fff; font-size:26px; cursor:pointer; transition:.3s; display:flex; align-items:center; justify-content:center; backdrop-filter:blur(10px); }
+.nav-btn:hover { background:var(--neon-p); border-color:var(--neon-p); transform:scale(1.15); box-shadow:0 10px 30px rgba(181,55,242,.5); }
+.counter { font-family:'Orbitron'; font-size:18px; color:#a0a0b8; min-width:80px; text-align:center; }
+.prog-bar { width:100%; max-width:500px; height:6px; background:var(--glass); border-radius:3px; margin:30px auto 0; overflow:hidden; }
+.prog-fill { height:100%; background:linear-gradient(90deg,var(--neon-b),var(--neon-p)); border-radius:3px; transition:width .5s ease; box-shadow:0 0 10px var(--neon-b); }
+
+/* String */
+.str-cont { display:flex; justify-content:space-between; gap:40px; max-width:800px; margin:0 auto; }
+.str-col { flex:1; display:flex; flex-direction:column; gap:12px; }
+.str-word { padding:16px 20px; background:var(--glass); border:2px solid var(--border); border-radius:14px; text-align:center; cursor:pointer; transition:.3s; font-weight:500; font-size:14px; backdrop-filter:blur(10px); }
+.str-word:hover { background:rgba(108,92,231,.1); border-color:var(--neon-p); transform:translateX(8px); }
+.str-col:last-child .str-word:hover { transform:translateX(-8px); }
+.str-word.selected { border-color:var(--neon-b); background:rgba(0,212,255,.1); box-shadow:0 0 25px rgba(0,212,255,.3); transform:scale(1.05); }
+.str-word.matched { border-color:var(--neon-g); background:rgba(0,255,136,.1); pointer-events:none; opacity:.6; }
+.str-word.wrong { animation:shake .5s; border-color:var(--neon-r); background:rgba(255,0,110,.1); }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-10px)} 75%{transform:translateX(10px)} }
+.score { text-align:center; margin-top:30px; font-family:'Orbitron'; font-size:20px; color:var(--neon-g); }
+
+/* 3D Games Container */
+.g3d-cont { width:100%; max-width:800px; margin:0 auto; position:relative; }
+#pCanvas, #cCanvas { width:100%; height:400px; border-radius:20px; border:2px solid var(--border); box-shadow:0 20px 60px rgba(0,0,0,.5); display:block; position:relative; overflow:hidden; background: #000; }
+.g-word { text-align:center; margin:25px 0; font-family:'Orbitron'; font-size:26px; font-weight:700; text-shadow:0 0 20px currentColor; }
+.p-word { color:var(--neon-b); } .c-word { color:var(--neon-g); }
+.stats { text-align:center; margin-top:20px; font-family:'Orbitron'; font-size:18px; }
+.controls-hint { text-align:center; margin-top:10px; font-size:14px; color:#a0a0b8; }
+
+/* Catcher Overlays */
+.catcher-label {
+  position: absolute; color: #fff; font-family: 'Orbitron', sans-serif;
+  font-size: 12px; font-weight: 700; text-shadow: 0 0 8px #fff, 0 0 15px currentColor;
+  pointer-events: none; transform: translate(-50%, -50%); white-space: nowrap;
+  z-index: 10; background: rgba(0,0,0,0.6); padding: 4px 8px; border-radius: 6px;
+  border: 1px solid rgba(255,255,255,0.2);
+}
+.catcher-hud {
+  position: absolute; top: 15px; left: 0; width: 100%; text-align: center;
+  font-family: 'Orbitron'; font-size: 22px; color: var(--neon-g);
+  text-shadow: 0 0 15px var(--neon-g); pointer-events: none; z-index: 10;
+}
+
+@media(max-width:768px) {
+  .sidebar { width:70px; } .u-btn { width:45px; height:45px; font-size:13px; }
+  .header h1 { font-size:32px; } .main { padding:20px; }
+  .grid { grid-template-columns:1fr; } .m-content { padding:30px 20px; }
+  .str-cont { flex-direction:column; gap:20px; }
+}
+</style>
+</head>
+<body>
+
+<div class="bg-fx"></div>
+<div class="stars" id="stars"></div>
+<div class="nebula n1"></div>
+<div class="nebula n2"></div>
+
+<div class="app">
+  <div class="sidebar" id="sidebar"><div class="logo">D-B2</div></div>
+  <div class="main">
+    <div class="header">
+      <h1>DESTINATION B2</h1>
+      <p>Ultimate 3D Vocabulary Universe</p>
+      <div class="cur-unit" id="curUnit">UNIT 2 - Travel and Transport</div>
+    </div>
+    <div class="grid">
+      <div class="card" onclick="openGame('flashcard')"><span class="icon">🎴</span><h3>Flashcard 3D</h3><p>Kartochkalarni 3D animatsiya bilan o'rganing. ">" tugmasi orqali keyingi so'zga o'ting.</p><span class="tag">3D • Interactive</span></div>
+      <div class="card" onclick="openGame('string')"><span class="icon">🔗</span><h3>String Match</h3><p>Inglizcha so'zlarni o'zbekcha tarjimalari bilan bog'lang. Xato javoblar qizil yonadi!</p><span class="tag">Logic • Memory</span></div>
+      <div class="card" onclick="openGame('parkour')"><span class="icon">🏃</span><h3>Parkour 3D (WebGL)</h3><p>Haqiqiy 3D muhitda to'siqlardan sakrab o'ting! To'g'ri javob = Sakrash.</p><span class="tag">Real 3D • Action</span></div>
+      <div class="card" onclick="openGame('catcher')"><span class="icon">🧲</span><h3>Neon Catcher 3D</h3><p>Tepadan tushayotgan to'g'ri tarjimani neon savat bilan tutib oling!</p><span class="tag">Real 3D • Reflex</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="m-content">
+    <span class="close" onclick="closeGame()">✕</span>
+    <h2 class="m-title" id="mTitle"></h2>
+    <div id="mBody"></div>
+  </div>
+</div>
+
+<script>
+// ============================================
+// COMPLETE VOCABULARY DATABASE
+// ============================================
+const VOCAB = {
+  2: { t: "Travel and Transport", c: {
+    "Topic": [["Voyage","qayiqda uzoq sayohat"],["Journey","uzoq masofaga sayohat"],["Trip","qisqa sayohat"],["Travel","sayohat"],["Excursion","qisqa sayohat"],["View","ko'rinish"],["Sight","ko'rish qobiliyati"],["World","dunyo"],["Earth","yer"],["Area","hudud(bino)"],["Territory","hudud(davlat)"],["Season","fasl"],["Period","muddat"],["Fare","yo'l haqi"],["Ticket","bilet, chipta"],["Fee","to'lov"],["Miss","o'tkazib yubormoq"],["Lose","yo'qotmoq"],["Take","olmoq"],["Bring","olib kelmoq"],["Go","bormoq"],["Book","buyurtma bermoq"],["Keep","saqlamoq"],["Arrive","kelmoq"],["Reach","yetib bormoq"],["Live","yashamoq"],["Stay","vaqtincha turmoq"],["Border","chegara(davlat)"],["Edge","chekka"],["Line","chiziq"],["Length","uzunlik"],["Distance","masofa"],["Guide","yo'l ko'rsatmoq"],["Lead","yo'l boshlamoq"],["Native","mahalliy"],["Home town","bolalikdagi shahar"]],
+    "Phrasal Verbs": [["Catch up with","darajaga erishmoq"],["Check in","registratsiyadan o'tmoq"],["Check out","mehmonxonani tark etmoq"],["Drop off","tushishga ruxsat bermoq"],["Get back","qaytmoq"],["Go away","ta'tilga chiqmoq"],["Keep up with","bir xil darajada turmoq"],["Make for","ko'rsatmaga muvofiq bormoq"],["Pick up","mashinaga mindirmoq"],["Pull in","yo'l chetida to'xtamoq"],["Run over","mashinani urmoq"],["See off","kuzatib qo'ymoq"],["Set out/off","sayohatni boshlamoq"],["Take off","yerdan ko'tarilmoq"],["Turn round","ortga qaytmoq"]],
+    "Phrases": [["Accident","halokat"],["Have an accident","halokat bo'lmoq"],["Be involved in an accident","halokatda ishtirok etmoq"],["Do sth by accident","tasodifan qilmoq"],["Advance","rivojlanmoq"],["In advance","oldindan"],["Ahead","old"],["Go straight ahead","oldinga bormoq"],["Go ahead","olg'a bormoq"],["Be ahead of","boshida bo'lmoq"],["Direction","yo'nalish"],["In the direction of","yo'nalishida"],["Head for/towards","biror joyga boshlamoq"],["Holiday","ta'til"],["Go on holiday","ta'tilda bo'lmoq"],["Bank holiday","davlat bayrami"],["Left","chap"],["Go/turn left","chapga burilmoq"],["Route","yo'nalish"],["Plan your route","yo'nalishni belgilamoq"],["Sights","manzara"],["See the sights","manzarani ko'rmoq"],["Sightseeing","turistik joylar"],["Go sightseeing","turistik joylarga borish"],["Speed","tezlik"],["Speed limit","tezlik chegarasi"],["Tour","sayohat"],["Tour guide","sayohat gidi"],["Business trip","biznes safari"],["School trip","maktab safari"],["Way","yo'l"],["Lose your way","yo'lini yo'qotmoq"],["On the way","yo'lda"]],
+    "Word Patterns": [["Afraid of","...dan qo'rqqan"],["Appear to be","...bo'lib ko'rinmoq"],["Arrange sth with sb","kelishmoq"],["Arrive in/at","biror joyga kelmoq"],["Continue with","davom etmoq"],["Differ from","...dan farqli"],["Dream about/of","orzu qilmoq"],["Invite sb to do","taklif qilmoq"],["Keen on","...ga o'ch"],["Live in/at","yashamoq"],["Regret doing","afsuslanmoq"],["Think of/about","o'ylamoq"],["Write about","haqida yozmoq"]],
+    "Word Formation": [["Arrange","kelishmoq"],["Rearrange","qayta kelishmoq"],["Arrangement","kelishuv"],["Arrive","kelmoq"],["Arrival","kelish"],["Broad","keng"],["Breadth","kenglik"],["Broaden","kengaytirmoq"],["Culture","madaniyat"],["Cultural","madaniy"],["Cultured","madaniyatli"],["Uncultured","madaniyatsiz"],["Differ","farqlamoq"],["Different","farqli"],["Difference","farq"],["Direct","to'g'ridan-to'g'ri"],["Indirect","bilvosita"],["Direction","yo'nalish"],["Director","direktor"],["Distant","uzoq"],["Distance","masofa"],["Enter","kirmoq"],["Entrance","kirish"],["Inhabit","yashamoq"],["Inhabitant","yashovchi"],["Photograph","surat"],["Photography","rasmchilik"],["Photographer","rasmchi"],["Recognise","tanimoq"],["Recognisable","tanisa bo'ladigan"],["Unrecognisable","tanib bo'lmaydigan"],["Recognition","tanish"],["Tourism","turizm"],["Tourist","turist"],["Worldwide","dunyo bo'ylab"]]
+  }},
+  4: { t: "Hobbies, Sport and Games", c: {
+    "Topic": [["Pitch","o'yin maydoni(futbol)"],["Track","yugurish yo'lagi"],["Court","tennis maydoni"],["Course","golf maydoni"],["Ring","ring(boks)"],["Rink","konki maydoni"],["Win","yutmoq"],["Beat","mag'lub etmoq"],["Score","hisobni qayd etmoq"],["Play","spektakl"],["Game","o'yin"],["Spectator","tomoshabin"],["Viewer","TV tomoshabin"],["Umpire","hakam(tennis)"],["Referee","hakam(futbol)"],["Final","oxirgi qism"],["Finale","tantanavor qism"],["End","yakun"],["Ending","hikoya yakuni"],["Bat","tayoqcha(beysbol)"],["Stick","hokkey tayoqchasi"],["Rod","qarmoq"],["Racket","raketka"],["Amateur","havaskor"],["Professional","professional"],["Sport","sport"],["Athletics","atletika"],["Interval","tanaffus"],["Half time","tanaffus(futbol)"],["Draw","durang"],["Equal","teng"],["Competitor","musobaqachi"],["Opponent","raqib"]],
+    "Phrasal Verbs": [["Bring forward","sanani oldinga surmoq"],["Carry on","davom ettirmoq"],["Get round to","boshlamoq"],["Get up to","bajarmoq"],["Go in for","musobaqaga kirmoq"],["Go off","yomon ko'rmoq"],["Join in","a'zo bo'lmoq"],["Knock out","o'yindan chiqarmoq"],["Look out","ehtiyot bo'lmoq"],["Pull out","to'xtatmoq"],["Put off","kechiktirmoq"],["Put up with","chidamoq"],["Take to","odat qilmoq"],["Take up","hobbi boshlamoq"]],
+    "Phrases": [["Make the best of","imkon qadar yaxshi bajarmoq"],["Do your best","g'ayrat qilmoq"],["Chance","imkoniyat"],["Have a chance","imkoniyat bo'lmoq"],["Take a chance","tavakkal qilmoq"],["Chance of a lifetime","hayotda bir marta beriladigan imkon"],["Have a go","harakat qilmoq"],["Height","balandlik"],["Afraid of heights","balandlikdan qo'rquv"],["Mad about","juda yoqtirmoq"],["Pleasure","zavq"],["Take pleasure in","zavq olmoq"],["Popular with","orasida mashhur"],["Side with sb","tarafini olmoq"],["Talent","talant"],["Have a talent for","talanti bor"],["On time","vaqtida"],["In time","o'z vaqtida"],["Take your time","shoshilmay bajarmoq"],["For the time being","hozir"],["Free time","bo'sh vaqt"],["In turn","navbatda"],["Take turns","navbati bilan"]],
+    "Word Patterns": [["Compete against","...ga qarshi raqobatlashmoq"],["Concentrate on","diqqatni qaratmoq"],["Difficult to do","bajarish qiyin"],["Fond of","...ga qiziqmoq"],["Free to do","erkin"],["Interested in","...ga qiziqmoq"],["Involved in","qatnashgan"],["Listen to","tinglamoq"],["Love to do","qilishni yaxshi ko'rmoq"],["Mean to do","nazarda tutmoq"],["Prefer to do","afzal ko'rmoq"],["Stop doing","to'xtatmoq"],["Sure/certain","ishongan"],["Make sure","ishonch hosil qilmoq"]],
+    "Word Formation": [["Allow","ruxsat bermoq"],["Disallow","rad qilmoq"],["Associate","bog'lamoq"],["Disassociate","ajratmoq"],["Association","hamkorlik"],["Compete","raqobatlashmoq"],["Competition","musobaqa"],["Competitive","raqobatga doir"],["Enjoy","rohatlanmoq"],["Enjoyable","rohatbaxsh"],["Equip","jihozlamoq"],["Equipment","jihoz"],["Fortune","omad"],["Misfortune","baxtsizlik"],["Fortunate","omadli"],["Unfortunately","baxtga qarshi"],["Interest","qiziqish"],["Interesting","qiziqarli"],["Knowledge","bilim"],["Knowledgeable","bilimli"],["Loss","yo'qolish"],["Maintain","ta'mirlamoq"],["Medal","medal"],["Oppose","qarshi bo'lmoq"],["Opponent","raqib"],["Practice","mashq"],["Practical","amaliy"],["Train","shug'ullanmoq"],["Trainer","trener"]]
+  }},
+  6: { t: "Science and Technology", c: {
+    "Topic": [["Artificial","sun'iy"],["False","yasama"],["Natural","tabiiy"],["Physical","moddiy"],["True","rost"],["Accurate","aniq"],["Method","metod"],["Way","usul"],["Engine","motor"],["Machine","mashina"],["Motor","mator"],["Aim","maqsad"],["Cause","sabab"],["Reason","sabab"],["Estimate","taxminiy hisoblamoq"],["Calculate","hisob-kitob qilmoq"],["Electric","elektrga oid"],["Electronic","elektron"],["Invent","ixtiro qilmoq"],["Discover","kashf qilmoq"],["Research","tadqiqot"],["Experiment","tajriba"],["Progress","rivojlanish"],["Development","rivojlanish"],["Modern","zamonaviy"],["New","yangi"],["Industry","sanoat"],["Factory","zavod"],["Award","mukofot"],["Reward","mukofot"],["Take place","bo'lib o'tmoq"],["Occur","sodir bo'lmoq"]],
+    "Phrasal Verbs": [["Break down","buzulib qolmoq"],["Carry out","tajriba o'tkazmoq"],["Come off","muvaffaqiyatli bo'lmoq"],["Come on","rivojlanmoq"],["Come up with","o'ylab topmoq"],["Cut off","ta'minotni uzmoq"],["Find out","ma'lumot topmoq"],["Give off","issiqlik chiqarmoq"],["Narrow down","kamaytirmoq"],["Plug in","ulamoq"],["Put through","telefon orqali ulamoq"],["Turn into","...ga aylanmoq"],["Turn off","o'chirmoq"],["Work out","yechim topmoq"]],
+    "Phrases": [["Make an attempt","harakat qilmoq"],["On average","o'rtacha hisobda"],["In the beginning","boshida"],["At the bottom of","pastida"],["Cause","sabab bo'lmoq"],["Conclusion","xulosa"],["Come to a conclusion","xulosaga kelmoq"],["Do an experiment","tajriba o'tkazmoq"],["Fact","fakt"],["In fact","aslida"],["Face the facts","haqiqatga yuzlanmoq"],["Introduction","kirish"],["Phone call","telefon qo'ng'irog'i"],["Make a phone call","telefon qilmoq"],["Take a photo","suratga olmoq"],["Do research","izlanish olib bormoq"]],
+    "Word Patterns": [["Cause sth to do","sabab bo'lmoq"],["Consider doing","muhokama qilmoq"],["Discuss with","muhokama qilmoq"],["Explain that","tushuntirmoq"],["Intend to do","niyat qilmoq"],["Know about","haqida bilmoq"],["Look forward to","intiqlik bilan kutmoq"],["Manage to do","uddalamoq"],["Plan to do","rejalashtirmoq"],["Possible to do","imkoni bo'lmoq"],["Result in","natijaga olib kelmoq"],["Wonder about","hayratlanmoq"]],
+    "Word Formation": [["Appear","ko'rinmoq"],["Appearance","ko'rinish"],["Build","qurmoq"],["Building","bino"],["Discovery","kashfiyot"],["Explanation","tushuntirish"],["Important","muhim"],["Importance","muhimlik"],["Introduce","tanishtirmoq"],["Introduction","kirish"],["Invent","kashf qilmoq"],["Invention","kashfiyot"],["Observe","kuzatmoq"],["Observation","kuzatish"],["Possible","imkonli"],["Impossible","imkonsiz"],["Psychology","psixologiya"],["Psychologist","psixolog"],["Research","tadqiqot"],["Researcher","tadqiqotchi"],["Revolution","inqilob"],["Revolutionary","inqilobiy"],["Science","fan"],["Scientist","olim"],["Scientific","ilmiy"],["Technology","texnologiya"],["Technological","texnologik"],["Technical","texnik"],["Technician","texnik"]]
+  }},
+  8: { t: "The Media", c: {
+    "Topic": [["Deny","inkor qilmoq"],["Refuse","rad etmoq"],["Agree","fikrga qo'shilmoq"],["Accept","qabul qilmoq"],["Headline","sarlavha"],["Heading","matn sarlavhasi"],["Feature","maqola"],["Article","maqola"],["Talk show","tok shou"],["Quiz show","savol-javob shousi"],["Game show","o'yin shousi"],["Announcer","dastur haqida ma'lumot beruvchi"],["Commentator","sharhlovchi"],["Tabloid","kichik gazeta"],["Broadsheet","katta gazeta"],["Journalist","jurnalist"],["Columnist","ustun muallifi"],["Press","nashriyot"],["Media","OAV"],["Programme","dastur(TV)"],["Program","dastur(software)"],["Channel","telekanal"],["Broadcast","eshittirish"],["Bulletin","qisqa yangilik"],["Newsflash","muhim yangilik"]],
+    "Phrasal Verbs": [["Bring up","mavzuni boshlamoq"],["Come on","namoyish qilina boshlamoq"],["Come out","nashr qilmoq"],["Fill in","to'ldirmoq"],["Flick through","ko'z yugurtirmoq"],["Go into","chuqur shug'ullanmoq"],["Hand out","tarqatmoq"],["Look up","qidirmoq"],["Make out","ko'rsatmoq"],["Make up","to'qimoq"],["Put forward","maslahat bermoq"],["See through","yolg'onligini bilmoq"],["Stand out","ajralib turmoq"],["Turn over","o'girmoq"]],
+    "Phrases": [["In control of","nazoratiga mas'ul"],["Take control","nazoratni qo'lga olmoq"],["Under control","nazorat ostida"],["Out of control","nazoratsiz"],["Description","ta'rif"],["Give a description","ta'rif bermoq"],["Difference","farq"],["Make a difference","o'zgartirmoq"],["Tell the difference","farqni aytmoq"],["Take for granted","garantiya bermoq"],["Influence","ta'sir"],["Have influence on","ta'siri bo'lmoq"],["On the Internet","Internetda"],["Surf the Internet","Internetda qolmoq"],["In the news","yangilikda"],["Take place","bo'lib o'tmoq"],["In place of","o'rniga"],["Ask a question","savol bermoq"],["In my view","fikrimcha"],["View of sth","ko'rinishi"],["Watch sth","ko'rmoq"],["Keep watch","kuzatish"]],
+    "Word Patterns": [["According to","fikriga ko'ra"],["Announce that","ma'lum qilmoq"],["Believe in","ishonmoq"],["Believe that","...ga ishonmoq"],["Comment on","izoh bermoq"],["Confuse with","adashtirmoq"],["Correspond with","xat yozishmoq"],["Describe as","tasvirlamoq"],["Hear about","haqida eshitmoq"],["Hear from","kishidan eshitmoq"],["Inform sb that","aytmoq"],["Persuade sb to do","ishontirmoq"],["Point in doing","ma'no"],["Send sb sth","jo'natmoq"],["Surprise at","hayratlanmoq"],["Tell sb that","aytmoq"]],
+    "Word Formation": [["Announce","e'lon qilmoq"],["Announcement","e'lon"],["Belief","ishonch"],["Disbelief","ishonchsizlik"],["Believable","ishonarli"],["Unbelievable","ishonib bo'lmaydigan"],["Communicate","aloqa qilmoq"],["Communication","aloqa"],["Communicative","kirishimli"],["Convince","ishontirmoq"],["Convincing","ishonarli"],["Discuss","muhokama qilmoq"],["Discussion","muhokama"],["Edit","tahrir qilmoq"],["Editor","muharrir"],["Humour","yumor"],["Humourous","kulgili"],["Inform","ma'lumot bermoq"],["Information","ma'lumot"],["Informed","xabardor"],["Journal","jurnal"],["Journalist","jurnalist"],["Journalism","jurnalistika"],["Politics","siyosat"],["Political","siyosiy"],["Politician","siyosatchi"],["Power","kuch"],["Powerful","kuchli"],["Powerless","kuchsiz"],["Ridiculous","kulgili"],["Secondary","ikkinchi darajali"],["Writer","yozuvchi"],["Writing","yozish"]]
+  }},
+  10: { t: "People and Society", c: {
+    "Topic": [["Relationship","rishta"],["Connection","aloqa"],["Blame","ayb"],["Fault","xato"],["Old","eski"],["Ancient","qadimiy"],["Crowd","olomon"],["Audience","tomoshabin"],["Enjoy","rohatlanmoq"],["Please","xursand qilmoq"],["Support","qo'llab-quvvatlash"],["Assist","yordam bermoq"],["Kind","mehribon"],["Polite","xushmuomala"],["Sympathetic","hamdard"],["Likeable","yoqimtoy"],["Nervous","asabiy"],["Bad-tempered","tez asabiylashadigan"],["Sensitive","ta'sirchan"],["Sensible","aqlli"],["Company","ulfatchilik"],["Group","guruh"],["Popular","mashhur"],["Famous","taniqli"],["Typical","o'ziga xos"],["Usual","odatiy"],["Ordinary","oddiy"],["Close","yaqin(rishta)"],["Near","yaqin(joy)"],["Unknown","noma'lum"],["Infamous","yomon otliq"]],
+    "Phrasal Verbs": [["Ask after","yangilik so'ramoq"],["Bring up","voyaga yetkazmoq"],["Fall for","sevib qolmoq"],["Fall out with","urishib qolmoq"],["Get on with","yaxshi chiqishmoq"],["Grow up","katta bo'lmoq"],["Look down on","mensimay qaramoq"],["Look up to","hurmat qilmoq"],["Make up","yarashmoq"],["Pass away","olamdan o'tmoq"],["Pick on","kamsitmoq"],["Put down","kamsitmoq"],["Settle down","tinchib yashamoq"],["Stand up for","tarafini olmoq"],["Take aback","hayratlantirmoq"]],
+    "Phrases": [["Approval","ma'qullash"],["Show approval","ma'qullamoq"],["Argument","bahs"],["Have an argument","tortishmoq"],["Take care of","g'amxo'rlik qilmoq"],["Courage","jasorat"],["Have the courage","jasorati bo'lmoq"],["Disguise","niqob"],["In disguise","niqobda"],["Dream","orzu"],["Have a dream about","orzu qilmoq"],["Family","oila"],["Nuclear family","kichik oila"],["Extended family","katta oila"],["Favour","yordam"],["Do a favour","yordam bermoq"],["Friend","do'st"],["Make friends","do'stlashmoq"],["Best friend","qalin do'st"],["Fall in love","sevib qolmoq"],["Mood","kayfiyat"],["In a good mood","yaxshi kayfiyatda"],["Pity","achinmoq"],["Take pity on","achinmoq"],["Promise","va'da"],["Break a promise","va'dani buzmoq"]],
+    "Word Patterns": [["Agree with","rozi bo'lmoq"],["Allow sb to do","ruxsat bermoq"],["Approve of","ma'qullamoq"],["Ask sb to do","so'ramoq"],["Attack sth","hujum qilmoq"],["Ban sb from","ta'qiqlamoq"],["Convince sb of","ishontirmoq"],["Force sb to do","majburlamoq"],["Independent of","ozod"],["Let sb do","ruxsat bermoq"],["Object to","qarshi bo'lmoq"],["Pretend to be","o'zini ...dek tutmoq"],["Rely on","ishonmoq"]],
+    "Word Formation": [["Able","qobilyatli"],["Unable","qobilyatsiz"],["Ability","qobilyat"],["Disabled","nogiron"],["Achieve","muvaffaqiyat"],["Achievement","muvaffaqiyat"],["Argue","bahslashmoq"],["Argument","bahs"],["Careful","xushyor"],["Careless","e'tiborsiz"],["Correspond","mos kelmoq"],["Correspondence","yozishmalar"],["Friend","do'st"],["Friendship","do'stlik"],["Friendly","do'stona"],["Happy","xursand"],["Happiness","baxt"],["Jealous","rashkchi"],["Jealousy","rashk"],["Kind","mehribon"],["Kindness","muloyimlik"],["Marry","turmush qurmoq"],["Marriage","turmush"],["Nervous","asabiy"],["Nervousness","asabiylik"],["Obey","bo'ysunmoq"],["Obedient","itoatkor"],["Disobedient","itoatsiz"],["Personal","shaxsiy"],["Impersonal","shaxssiz"],["Polite","muloyim"],["Politeness","muloyimlik"],["Relationship","rishta"],["Willing","xohlaydigan"],["Unwilling","xohlamaydigan"]]
+  }},
+  12: { t: "The Law and Crime", c: {
+    "Topic": [["Proof","dalil"],["Evidence","isbot"],["Suspect","gumon qilinuvchi"],["Arrest","hibsga olmoq"],["Charge","ayblamoq"],["Accused","aybdor"],["Decision","qaror"],["Verdict","hukm"],["Commit","sodir etmoq"],["Break","qonunni buzmoq"],["Rule","qoida"],["Law","qonun"],["Justice","Adolat"],["Right","huquq"],["Judge","sudya"],["Jury","hakamlar hay'ati"],["Prosecute","sudga bermoq"],["Persecute","tahqirlamoq"],["Capital punishment","o'lim jazosi"],["Corporal punishment","do'pposlash"],["Robber","o'g'ri"],["Burglar","talonchi"],["Thief","o'g'ri"],["Vandal","talon-toroj qiluvchi"],["Hooligan","bezori"],["Sentence","hukm qilmoq"],["Imprison","qamamoq"],["Innocent","aybsiz"],["Guilty","aybdor"],["Witness","guvoh"],["Bystander","uzoqdan ko'rgan guvoh"],["Lawyer","huquqshunos"],["Solicitor","advokat"]],
+    "Phrasal Verbs": [["Back down","shashtidan qaytmoq"],["Break out","qamoqdan qochmoq"],["Bring in","joriy etmoq"],["Chase after","ortidan quvmoq"],["Come forward","yordam taklif etmoq"],["Get away with","jazodan qutulmoq"],["Go off","portlamoq"],["Hand in","topshirmoq"],["Hold up","o'g'rilik qilmoq"],["Let off","jazo bermaslik"],["Look into","tekshirmoq"],["Make off","qochmoq"],["Take down","yozib olmoq"],["Take in","ishontirmoq"]],
+    "Phrases": [["On account of","hisobida"],["Take into account","hisobga olmoq"],["Advantage","foyda"],["Take advantage of","foydalanmoq"],["Blame","ayblamoq"],["Be to blame","ayblanmoq"],["Damage","talofat"],["Do damage to","talofat yetkazmoq"],["Fault","xato"],["At fault","aybdor"],["Find fault with","xato topmoq"],["Intention","niyat"],["Have the intention of","niyati bo'lmoq"],["Mistake","xato"],["Make a mistake","xato qilmoq"],["By mistake","bilmasdan"],["Necessary","kerakli"],["In order","tartibda"],["In order to","uchun"],["Permission","ruxsat"],["Ask for permission","ruxsat so'ramoq"],["Purpose","maqsad"],["On purpose","ataylab"],["Reason","sabab"],["Solution","yechim"],["Find a solution","yechim topmoq"],["Wrong","xato"],["Do wrong","xato qilmoq"],["Go wrong","ishi chappasiga ketmoq"]],
+    "Word Patterns": [["Accuse sb of","ayblamoq"],["Arrest sb for","qamamoq"],["Charge sb with","ayblamoq"],["Claim to be","da'vo qilmoq"],["Deny doing","rad etmoq"],["Doubt that","shubha qilmoq"],["Forgive sb for","kechirmoq"],["Glimpse sth","ko'rib qolmoq"],["Guilty of","aybdori"],["Legal to do","qonuniy"],["Make sb do","undamoq"],["Refuse to do","rad etmoq"],["Respect sb for","hurmat qilmoq"],["Threaten to do","qo'rqitmoq"]],
+    "Word Formation": [["Accuse","ayblamoq"],["Accusation","ayblov"],["Addict","o'rganib qolmoq"],["Addicted","o'rganib qolgan"],["Addiction","qaramlik"],["Convict","hukm qilmoq"],["Conviction","hukm"],["Crime","jinoyat"],["Criminal","jinoyatchi"],["Evident","aniq"],["Evidence","dalil"],["Forge","soxtalashtirmoq"],["Forgery","soxtalashtirish"],["Honest","vijdonli"],["Dishonest","vijdonsiz"],["Honesty","vijdon"],["Investigate","tergov qilmoq"],["Investigation","tergov"],["Law","qonun"],["Lawful","qonuniy"],["Unlawful","g'ayriqonuniy"],["Murder","qotillik"],["Murderer","qotil"],["Offence","qonunbuzarlik"],["Offensive","haqoratomuz"],["Prison","qamoq"],["Prisoner","mahkum"],["Imprison","qamoqqa olmoq"],["Prove","isbotlamoq"],["Proof","isbot"],["Rob","o'g'irlamoq"],["Robbery","o'g'irlik"],["Secure","xavfsiz"],["Insecure","xavfli"],["Security","xavfsizlik"],["Theft","o'g'irlik"]]
+  }},
+  14: { t: "Health and Fitness", c: {
+    "Topic": [["Prescription","retsept"],["Recipe","ovqat retsepti"],["Operation","operatsiya"],["Surgery","jarrohlik"],["Sore","og'riq"],["Hurt","og'rimoq"],["Pain","kuchli og'riq"],["Illness","kasallik"],["Disease","kasallik"],["Injured","jarohatlangan"],["Damaged","zararlangan"],["Thin","ozg'in"],["Slim","jozibali ozg'in"],["Remedy","shifo"],["Cure","davo"],["Therapy","muolaja"],["Effect","ta'sir"],["Result","natija"],["Healthy","sog'lom"],["Fit","baquvvat"],["Examine","tekshirmoq"],["Investigate","izlanish"],["Infection","infeksiya"],["Pollution","ifloslanish"],["Plaster","gips"],["Bandage","bint"],["Ward","shifoxona bo'limi"],["Clinic","klinika"],["Dose","doza"],["Fix","narkotik doza"],["Fever","yuqori isitma"],["Rash","toshma"]],
+    "Phrasal Verbs": [["Break out","to'satdan boshlamoq"],["Bring on","keltirib chiqarmoq"],["Come down with","kasallanmoq"],["Come round","xushiga kelmoq"],["Cut down on","kamaytirmoq"],["Feel up to","yaxshi his qilmoq"],["Get over","tuzalmoq"],["Give up","voz kechmoq"],["Look after","g'amxo'rlik qilmoq"],["Pass out","xushidan ketmoq"],["Pull through","zo'rg'a tuzalmoq"],["Put down","o'ldirmoq"],["Put on","semirmoq"],["Wear off","ta'sirini yo'qotmoq"]],
+    "Phrases": [["Alternative medicine","an'anaviy tibbiyot"],["Appointment","uchrashuv"],["Make an appointment","uchrashmoq"],["Bath","vanna"],["Have a bath","vanna qabul qilmoq"],["Danger","xavf"],["In danger","xavfda"],["Out of danger","xavfsiz"],["Exercise","mashq"],["Do exercise","mashq qilmoq"],["Keep fit","sog'lom bo'lmoq"],["Do sb good","foydasi bo'lmoq"],["Health","sog'liq"],["In good health","yaxshi sog'likda"],["Health care","sog'liqni saqlash"],["Injection","ukol"],["Take medicine","dori ichmoq"],["Get into shape","formaga kelmoq"],["Stay in shape","formada turmoq"],["Spread to","tarqalmoq"]],
+    "Word Patterns": [["Addicted to","o'rganib qolmoq"],["Attempt to do","harakat qilmoq"],["Benefit from","foyda olmoq"],["Complain about","shikoyat qilmoq"],["Cope with","uddalamoq"],["Lead to","olib bormoq"],["Likely to do","qilishi ehtimol"],["Need to do","kerak"],["Operate on","operatsiya qilmoq"],["Suffer from","aziyat chekmoq"],["Tired of","charchagan"],["Try to do","harakat qilmoq"],["Worry about","xavotir olmoq"],["Worth doing","arzimoq"]],
+    "Word Formation": [["Allergy","allergiya"],["Allergic","allergiyasi bor"],["Aware","xabardor"],["Unaware","bexabar"],["Awareness","xabardorlik"],["Benefit","foyda"],["Beneficial","foydali"],["Comfort","qulaylik"],["Comfortable","qulay"],["Uncomfortable","noqulay"],["Emphasis","urg'u"],["Fit","sog'lom"],["Unfit","yomon holatda"],["Fitness","fitnes"],["Ill","kasal"],["Illness","kasallik"],["Inject","ukol qilmoq"],["Injection","ukol"],["Injure","jarohatlanmoq"],["Injury","jarohat"],["Operate","operatsiya qilmoq"],["Operation","operatsiya"],["Cooperate","hamkorlikda ishlamoq"],["Cooperation","hamkorlik"],["Poison","zahar"],["Poisonous","zaharli"],["Recover","tuzalmoq"],["Recovery","tuzalish"],["Strong","kuchli"],["Strength","kuch"],["Strengthen","kuchaytirmoq"],["Surgery","jarrohlik"],["Surgeon","jarroh"],["Treat","davolamoq"],["Treatment","davolash"]]
+  }},
+  16: { t: "Food and Drink", c: {
+    "Topic": [["Chop","qiymalamoq"],["Slice","to'g'ramoq"],["Grate","qirg'ichdan o'tkazmoq"],["Bake","duhovkada pishirmoq"],["Grill","qo'rada pishirmoq"],["Fry","yog'da qovurmoq"],["Roast","qizdirib quritmoq"],["Boil","qaynatmoq"],["Cook","oshpaz"],["Cooker","gaz plitasi"],["Chef","bosh oshpaz"],["Oven","duhovka"],["Hob","gazning ustki qismi"],["Kitchen","oshxona"],["Cuisine","pishirish usuli"],["Lunch","tushlik"],["Dinner","kechki ovqat"],["Plate","tarelka"],["Bowl","kosa"],["Saucer","likobcha"],["Dish","taom"],["Vegetarian","vegetarian"],["Vegan","vegan"],["Fast food","tez tayyor ovqat"],["Takeaway","olib ketiladigan ovqat"],["Kettle","choynak"],["Teapot","choydon"],["Freezer","muzxona"],["Fridge","muzlatgich"],["Frozen","muzlatilgan"],["Mix","aralashtirmoq"],["Stir","qo'zg'amoq"],["Whisk","ko'pirtirmoq"],["Soft drink","spirtsiz ichimlik"],["Fizzy drink","gazli ichimlik"],["Menu","menyu"],["Catalogue","katalog"]],
+    "Phrasal Verbs": [["Drop in on","kutilmaganda tashrif"],["Get on for","yaqinlashmoq"],["Go off","aynimoq"],["Go on","davom etmoq"],["Go round","uyiga bormoq"],["Keep on","davom etmoq"],["Leave out","hisobga olmaslik"],["Put off","ko'nglini qoldirmoq"],["Run into","to'satdan uchratmoq"],["Take to","yoqtira boshlamoq"],["Try out","sinab ko'rmoq"],["Turn out","bo'lib chiqmoq"],["Turn up","paydo bo'lmoq"]],
+    "Phrases": [["A good cook","yaxshi oshpaz"],["Do the cooking","pishirmoq"],["Make a drink","ichimlik tayyorlamoq"],["Drink to sb's health","sog'lig'i uchun ichmoq"],["Feed an animal","hayvonga ovqat bermoq"],["Fill up","to'ldirmoq"],["Full of","...bilan to'la"],["Make a meal","ovqat qilmoq"],["Go out for a meal","ovqat yegani chiqmoq"],["Note","qayd"],["Make a note of","qayd etmoq"],["Occasion","vaziyat"],["On this occasion","bu holatda"],["Special occasion","maxsus voqea"],["Recipe","retsept"],["Follow a recipe","retseptga ko'ra qilmoq"],["Lay the table","dasturxon yozmoq"],["Clear the table","dasturxonni yig'ishtirmoq"],["Wash the dishes","idish yuvmoq"]],
+    "Word Patterns": [["Associate with","bog'lamoq"],["Careful with","ehtiyot bo'lmoq"],["Choose between","tanlamoq"],["Compliment sb on","maqtamoq"],["Full of","to'la"],["Lack of","yetishmaslik"],["Offer sb sth","taklif qilmoq"],["Regard as","hisoblamoq"],["Remember to do","eslamoq"],["Suggest doing","maslahat bermoq"],["Tend to do","odatda"],["Wait for","kutmoq"],["Willing to do","xohlamoq"]],
+    "Word Formation": [["Anxious","xavotir olmoq"],["Anxiety","xavotir"],["Appreciate","qadrlamoq"],["Appreciative","minnatdor"],["Contain","o'z ichiga olmoq"],["Container","idish"],["Create","yaratmoq"],["Creative","ijodiy"],["Creation","yaratish"],["Disgust","nafrat"],["Disgusting","jirkanch"],["Grow","o'smoq"],["Growth","o'sish"],["Grown-up","voyaga yetgan"],["Mix","aralashtirmoq"],["Mixture","aralashma"],["Origin","kelib chiqishi"],["Original","asl nusxa"],["Prepare","tayyorlamoq"],["Preparation","tayyorgarlik"],["Safe","xavfsiz"],["Unsafe","xavfsiz emas"],["Safety","xavfsizlik"],["Surprise","hayratlanmoq"],["Surprising","hayratlanarli"],["Sweet","shirin"],["Sweetness","shirinlik"],["Thorough","atroflicha"],["Thoroughly","tamaman"]]
+  }},
+  18: { t: "Education and Learning", c: {
+    "Topic": [["Take","imtihon topshirmoq"],["Pass","imtihondan o'tmoq"],["Read","o'qimoq"],["Study","tahsil olmoq"],["Test","test"],["Exam","imtihon"],["Primary","boshlang'ich"],["Secondary","o'rta"],["High","oliy"],["Colleague","hamkasb"],["Classmate","sinfdosh"],["Prefect","yetakchi"],["Pupil","o'quvchi"],["Student","talaba"],["Qualifications","diplom"],["Qualities","xislat"],["Count","sanamoq"],["Measure","o'lchamoq"],["Degree","diplom"],["Certificate","sertifikat"],["Results","natijalar"],["Speak","gapirmoq"],["Talk","gaplashmoq"],["Lesson","dars"],["Subject","fan"],["Achieve","erishmoq"],["Reach","yetishmoq"],["Task","topshiriq"],["Effort","harakat"],["Know","bilmoq"],["Recognise","tanimoq"],["Teach","o'qitmoq"],["Learn","o'rganmoq"]],
+    "Phrasal Verbs": [["Catch on","tushunmoq"],["Come round","o'ziga kelmoq"],["Cross out","ustidan chizmoq"],["Dawn on","birdan tushunmoq"],["Deal with","eplamoq"],["Get on with","davom etmoq"],["Give in","shashtidan qaytmoq"],["Keep up with","yetishib olmoq"],["Sail through","yaxshi eplamoq"],["Set out","tushuntirmoq"],["Think over","o'ylab ko'rmoq"]],
+    "Phrases": [["Attention","diqqat"],["Pay attention","diqqat qilmoq"],["Break","tanaffus"],["Take a break","tanaffus qilmoq"],["Discussion","muhokama"],["Have a discussion","muhokama qilmoq"],["Take an exam","imtihon topshirmoq"],["Pass an exam","imtihondan o'tmoq"],["Fail an exam","imtihondan yiqilmoq"],["Homework","uyga vazifa"],["Do homework","uyga vazifa bajarmoq"],["Idea","g'oya"],["Have an idea","g'oya bo'lmoq"],["Learn to do","o'rganmoq"],["Go to a lesson","darsga bormoq"],["Learn a lesson","saboq olmoq"],["Make up your mind","qarorga kelmoq"],["In my opinion","fikrimcha"],["Give an opinion","fikr bildirmoq"],["Make sense","ma'no bo'lmoq"],["Suggestion","maslahat"]],
+    "Word Patterns": [["Able to do","qodir"],["Admire sb for","hurmat qilmoq"],["Boast of","maqtanmoq"],["Capable of","qobiliyatli"],["Congratulate sb on","tabriklamoq"],["Fail to do","muvaffaqiyatsizlik"],["Hope to do","umid qilmoq"],["Learn about","haqida o'rganmoq"],["Settle for","to'xtamga kelmoq"],["Similar to","o'xshash"],["Study for","uchun o'qimoq"],["Succeed in","muvaffaqiyat qozonmoq"],["Suitable for","mos"]],
+    "Word Formation": [["Academy","akademiya"],["Academic","akademik"],["Attend","qatnashmoq"],["Attention","diqqat"],["Attentive","e'tiborli"],["Inattentive","e'tiborsiz"],["Behave","o'zini tutmoq"],["Behaviour","xulq-atvor"],["Certify","tasdiqlamoq"],["Certificate","sertifikat"],["Educate","ta'lim bermoq"],["Education","ta'lim"],["Fail","muvaffaqiyatsizlik"],["Failure","muvaffaqiyatsizlik"],["Improve","yaxshilamoq"],["Improvement","yaxshilanish"],["Intense","qizg'in"],["Intensity","qizg'inlik"],["Literate","savodli"],["Illiterate","savodsiz"],["Literacy","savodxonlik"],["Reason","sabab"],["Reasonable","oqilona"],["Revise","takrorlamoq"],["Revision","takrorlash"],["Scholar","olim"],["Scholarship","stipendiya"],["Solve","hal qilmoq"],["Solution","yechim"],["Study","o'rganmoq"],["Student","talaba"],["Teach","o'qitmoq"],["Teacher","o'qituvchi"],["Think","o'ylamoq"],["Thought","fikr"],["Understand","tushunmoq"],["Understanding","tushunish"],["Misunderstanding","anglashilmovchilik"]]
+  }},
+  20: { t: "Weather and Environment", c: {
+    "Topic": [["Urban","shaharga oid"],["Suburban","shahar chetiga oid"],["Rural","qishloqqa oid"],["Smog","zaharli tutun"],["Fog","tuman"],["Smoke","tutun"],["Mist","qirovli tuman"],["Weather","ob-havo"],["Climate","iqlim"],["Forecast","bashorat"],["Prediction","bashorat"],["Waste","chiqindi"],["Litter","axlat"],["Rubbish","chiqindi"],["Clean","toza"],["Clear","ochiq"],["Pour","sharillab quymoq"],["Drizzle","maydalab quymoq"],["Flood","toshqin"],["Environment","atrof-muhit"],["Surrounding","atrofdagi"],["Wind","shamol"],["Air","havo"],["Reservoir","suv ombori"],["Lake","ko'l"],["Puddle","ko'lmak"],["Pond","hovuz"],["Thunder","momaqaldiroq"],["Lightning","chaqmoq"],["Global","dunyoviy"],["Worldwide","dunyo bo'ylab"],["Plain","tekislik"],["Land","yer"],["Field","dala"],["Desert","cho'l"],["Extinct","yo'q bo'lib ketgan"],["Endangered","xavf ostidagi"],["Recycle","qayta ishlamoq"],["Reuse","qayta foydalanmoq"]],
+    "Phrasal Verbs": [["Call for","talab qilmoq"],["Call off","bekor qilmoq"],["Clear up","ochilmoq(havo)"],["Cut off","uzmoq"],["Die down","pasaymoq"],["Do up","tuzatmoq"],["Face up to","qabul qilmoq"],["Get down","xafa qilmoq"],["Put down to","sabab deb bilmoq"],["Put out","o'chirmoq"],["Set in","boshlanmoq"],["Stand for","chidamoq"],["Tear down","buzib tashlamoq"],["Throw away","tashlab yubormoq"]],
+    "Phrases": [["Lose control","nazoratni yo'qotmoq"],["Take control of","nazoratni qo'lga olmoq"],["Out of control","nazoratsiz"],["Effect","ta'sir"],["Have an effect on","ta'siri bo'lmoq"],["Take effect","ta'sir qilmoq"],["In the end","yakunida"],["At the end","oxirida"],["Come to an end","tugamoq"],["Happy ending","baxtli yakun"],["Floor","pol"],["On the floor","pol ustida"],["Fuss","behuda vahima"],["Make a fuss","behuda tashvish"],["Long","uzun"],["Take a long time","ko'p vaqt olmoq"],["Look","qaramoq"],["Have a look at","qaramoq"],["Mess","tartibsizlik"],["Make a mess","to'zg'itmoq"],["Responsibility","mas'uliyat"],["Take responsibility","mas'uliyatni olmoq"],["Shower","dush"],["Take a shower","dush qabul qilmoq"],["Sight","ko'rish"],["Catch sight of","ko'rib qolmoq"],["Waste","chiqindi"],["A waste of time","vaqtni bekorga sarflash"],["Weather forecast","ob-havo ma'lumoti"],["Under the weather","o'zini yaxshi his qilmaslik"],["All over the world","butun dunyo bo'ylab"],["World record","jahon rekordi"]],
+    "Word Patterns": [["Aware of","xabardor"],["Covered in","qoplangan"],["Disappointed with","xafa"],["Except for","dan tashqari"],["Expect sb to do","kutmoq"],["Familiar with","tanish"],["Famous for","bilan mashhur"],["Glance at","qaramoq"],["Hard to do","qiyin"],["Prevent from","to'xtatmoq"],["Short of","kam"],["Warn sb about","ogohlantirmoq"]],
+    "Word Formation": [["Accurate","aniq"],["Accurately","aniq tarzda"],["Inaccurate","noaniq"],["Accuracy","aniqlik"],["Danger","xavf"],["Dangerous","xavfli"],["Endanger","xavf solmoq"],["Endangered","xavf ostidagi"],["Develop","rivojlantirmoq"],["Development","rivojlanish"],["Environment","atrof-muhit"],["Environmental","atrof-muhitga oid"],["Extreme","dahshat"],["Extremely","juda"],["Freeze","muzlamoq"],["Frozen","muzlagan"],["Freezing","sovuq"],["Globe","dunyo"],["Global","dunyoviy"],["Great","buyuk"],["Greatly","katta"],["Harm","zararlamoq"],["Harmful","zararli"],["Harmless","zararsiz"],["Likely","bo'lishi ehtimol"],["Unlikely","bo'lishi ehtimoli kam"],["Low","past"],["Nature","tabiat"],["Natural","tabiiy"],["Unnatural","tabiiy emas"],["Neighbour","qo'shni"],["Neighbourly","do'stona"],["Pollute","ifloslantirmoq"],["Polluted","ifloslangan"],["Pollution","ifloslanish"],["Reside","istiqomat qilmoq"],["Resident","fuqaro"],["Sunny","quyoshli"],["Sunshine","quyosh charaqlashi"]]
+  }},
+  22: { t: "Money and Shopping", c: {
+    "Topic": [["Economic","iqtisodiy"],["Economical","tejamkor"],["Receipt","chek"],["Bill","hisob-faktura"],["Make","brend"],["Brand","brend"],["Bargain","chegirmali narsa"],["Sale","chegirma"],["Discount","chegirma"],["Offer","chegirma"],["Price","narx"],["Cost","qiymat"],["Change","mayda pul"],["Cash","naqd pul"],["Wealth","boylik"],["Fortune","omad"],["Till","kassa"],["Checkout","kassa"],["Products","mahsulotlar"],["Goods","tovar"],["Refund","pulni qaytarish"],["Exchange","almashish"],["Fake","soxta"],["Plastic","plastik"]],
+    "Phrasal Verbs": [["Bank on","bog'liq bo'lmoq"],["Come across","tasodifan duch kelmoq"],["Come by","erishmoq"],["Come into","meros olmoq"],["Do without","siz yashamoq"],["Get by","pulni yetkazmoq"],["Get through","tugatmoq"],["Give away","bepul bermoq"],["Live on","bilan tirikchilik qilmoq"],["Look round","ko'rib chiqmoq"],["Make out","yozib qo'ymoq"],["Make up for","ovuntirmoq"],["Put by","pul olib qo'ymoq"],["Save up for","pul yig'moq"]],
+    "Phrases": [["Amount","miqdor"],["An amount of","miqdori"],["Charge","to'lamoq"],["Pay a charge","to'lov to'lamoq"],["Take charge of","mas'uliyatni olmoq"],["In charge of","mas'ul bo'lmoq"],["Debt","qarz"],["In debt","qarzda"],["Clear a debt","qarzni qaytarmoq"],["Demand","talab qilmoq"],["In demand","talab yuqori"],["Enough","yetarli"],["Have enough of","yetarlicha bo'lmoq"],["Expense","chiqim"],["At own expense","o'z chiqimi bilan"],["Fortune","baxt"],["Make a fortune","boylikka erishmoq"],["Cost a fortune","qimmatga tushmoq"],["Increase","oshmoq"],["At least","kamida"],["Last but not least","shu qatorda"],["Money","pul"],["Make money","pul ishlab topmoq"],["Save money","pul yig'moq"],["Spend money","pul sarflamoq"],["Short of money","puli kam"],["Notice","payqamoq"],["Take notice of","ahamiyat bermoq"],["Profit","foyda"],["Make a profit","foyda olmoq"],["Shopping","xarid"],["Do the shopping","xarid qilmoq"],["Go shopping","do'konga bormoq"]],
+    "Word Patterns": [["Afford to do","qurbi yetmoq"],["Argue with","bahslashmoq"],["Beg sb for","yalinib so'ramoq"],["Belong to","tegishli"],["Borrow from","qarzga olmoq"],["Charge sb for","ayblamoq"],["Demand from","talab qilmoq"],["Forget to do","unutmoq"],["Lend to","berib turmoq"],["Pay sb for","to'lamoq"],["Profit from","foyda olmoq"],["Save from","saqlamoq"],["Spend on","sarflamoq"]],
+    "Word Formation": [["Accept","qabul qilmoq"],["Acceptable","qabul qilsa bo'ladigan"],["Unacceptable","qabul qilib bo'lmaydigan"],["Assist","yordam bermoq"],["Assistance","yordam"],["Assistant","yordamchi"],["Daily","doimiy"],["Economy","iqtisod"],["Economic","iqtisodiy"],["Economical","tejamkor"],["End","tugatmoq"],["Endless","tuganmas"],["Expense","chiqim"],["Expensive","qimmat"],["Inexpensive","qimmat emas"],["Finance","mablag'"],["Financial","moliyaviy"],["Invest","sarflamoq"],["Investment","investitsiya"],["Investor","investor"],["Luxury","dabdaba"],["Luxurious","dabdabali"],["Pay","to'lamoq"],["Payment","to'lov"],["Poor","kambag'al"],["Poverty","kambag'allik"],["Real","haqiqiy"],["Realise","anglamoq"],["Reality","haqiqat"],["Value","qadr"],["Valuable","qadrli"],["Invaluable","qadrsiz"],["Wealth","boylik"],["Wealthy","boy"]]
+  }},
+  24: { t: "Entertainment", c: {
+    "Topic": [["Enjoy","rohatlanmoq"],["Entertain","ko'ngil ochmoq"],["Play","spektakl"],["Act","sahna ko'rinishi"],["Star","yulduz"],["Audition","tanlov"],["Rehearsal","repetitsiya"],["Rehearse","tayyorlanmoq"],["Practise","mashq qilmoq"],["Scene","sahna"],["Scenery","sahna bezagi"],["Stage","sahna"],["Band","guruh(musiqa)"],["Orchestra","orkestr"],["Group","guruh"],["Review","taqriz"],["Criticism","tanqid"],["Ticket","chipta"],["Fee","to'lov"],["Novel","roman"],["Fiction","badiiy asar"],["Comic","komik"],["Cartoon","multfilm"],["Comedian","kulgu ustasi"],["Watch","tomosha qilmoq"],["See","ko'rmoq"],["Look","qaramoq"],["Listen","tinglamoq"],["Hear","eshitmoq"]],
+    "Phrasal Verbs": [["Come round","yana sodir bo'lmoq"],["Count on","ishonmoq"],["Drop off","uxlab qolmoq"],["Drown out","baland ovoz chiqarmoq"],["Fall for","yolg'onga ishonmoq"],["Get along with","yaxshi chiqishmoq"],["Go down as","esda qolmoq"],["Grow on","yoqtira boshlamoq"],["Let down","xafa qilmoq"],["Name after","nomini bermoq"],["Put on","rol o'ynamoq"],["Show off","o'zini ko'rsatmoq"],["Take after","o'xshamoq"],["Take off","tez mashhur bo'lmoq"]],
+    "Phrases": [["Fun","zavq"],["Have fun","zavqlanmoq"],["Make fun of","ustidan kulmoq"],["Home","uy"],["Make yourself at home","o'zingizni uyda his qiling"],["Impression","taassurot"],["Give an impression","taassurot uyg'otmoq"],["Do an impression of","taqlid qilmoq"],["Joke","hazil"],["Joke about","haqida hazil"],["Laugh at","ustidan kulmoq"],["Roar with laughter","ich-ichidan kulmoq"],["Part","qism"],["Take part in","ishtirok etmoq"],["Be a part of","qismi bo'lmoq"],["Party","ziyofat"],["Have a party","ziyofat uyushtirmoq"],["Play a role","rol o'ynamoq"],["Star in a play","bosh rolni ijro etmoq"],["Queue","navbat"],["Join a queue","navbatga qo'shilmoq"],["Show","ko'rsatmoq"],["Put on a show","namoyish qilmoq"],["Steal the show","e'tiborni og'irlamoq"],["Silence","jimlik"],["In silence","jimlikda"],["Voice","ovoz"]],
+    "Word Patterns": [["Apologise for","kechirim so'ramoq"],["Avoid doing","qochmoq"],["Bound to do","bo'lishi aniq"],["Deserve to do","xohlamoq"],["Enjoy yourself","rohatlanmoq"],["Happy to do","xursand"],["Instead of","o'rniga"],["Like doing","yoqtirmoq"],["Promise to do","va'da bermoq"],["Prove to do","isbotlamoq"],["Supposed to do","kerak"],["Talented at","talantli"]],
+    "Word Formation": [["Act","harakat qilmoq"],["Active","faol"],["Inactive","nofaol"],["Actor","aktyor"],["Actress","aktrisa"],["Action","harakat"],["Activity","faoliyat"],["Amuse","hayratlanmoq"],["Amusing","hayratlanarli"],["Bore","zerikmoq"],["Boring","zerikarli"],["Conversation","suhbat"],["Current","hozir"],["Entertain","ko'ngil ochmoq"],["Entertainment","ko'ngilxushlik"],["Entertainer","san'atkor"],["Excite","hayajonlanmoq"],["Exciting","hayajonli"],["Fame","shuhrat"],["Famous","mashhur"],["Infamous","yomon nomli"],["Involve","o'z ichiga olmoq"],["Involved","aloqador"],["Perform","namoyish etmoq"],["Performance","namoyish"],["Performer","namoyish etuvchi"],["Popular","mashhur"],["Popularity","mashhurlik"],["Suggest","maslahat bermoq"],["Suggestion","maslahat"],["Vary","o'zgartirmoq"],["Variable","o'zgaruvchan"],["Variety","xilma-xillik"]]
+  }},
+  26: { t: "Fashion and Design", c: {
+    "Topic": [["Put on","kiymoq"],["Wear","kiymoq"],["Costume","kostyum"],["Suit","kostyum-shim"],["Dye","bo'yoq"],["Paint","bo'ymoq"],["Fit","mos kelmoq"],["Match","mos juftlik"],["Cloth","mato"],["Clothing","kiyim-kechak"],["Blouse","kofta"],["Top","yuqori qism kiyimi"],["Design","dizayn"],["Manufacture","ishlab chiqarish"],["Current","hozirgi"],["New","yangi"],["Modern","zamonaviy"],["Look","tashqi ko'rinish"],["Appearance","tashqi ko'rinish"],["Supply","ta'minlamoq"],["Produce","ishlab chiqarmoq"],["Glimpse","ko'zi tushib qolmoq"],["Glance","ko'z tashlamoq"],["Average","o'rtacha"],["Everyday","har kunlik"]],
+    "Phrasal Verbs": [["Catch on","mashhur bo'lmoq"],["Do away with","xalos bo'lmoq"],["Draw up","yaratmoq"],["Dress up","bezanmoq"],["Go over","takrorlamoq"],["Grow out of","dan chiqqan"],["Hand down","meros qoldirmoq"],["Line up","qator qilmoq"],["Pop in","tezda kirib chiqmoq"],["Show round","atrofni ko'rsatmoq"],["Take off","yechmoq"],["Tear up","yirtib tashlamoq"],["Try on","kiyib ko'rmoq"],["Wear out","yaroqsiz holatga kelmoq"]],
+    "Phrases": [["Work of art","san'at asari"],["Modern art","zamonaviy san'at"],["Art gallery","san'at galeriyasi"],["Clothes","kiyimlar"],["Put on clothes","kiyim kiymoq"],["Take off clothes","kiyim yechmoq"],["Combination","birlashma"],["In combination with","bilan birlashmada"],["Compliment","maqtov"],["Pay a compliment","maqtamoq"],["Example","namuna"],["Set an example","namuna bo'lmoq"],["For example","misol uchun"],["Fashion","moda"],["In fashion","modada"],["Out of fashion","modadan qolmoq"],["Follow fashion","modani quvmoq"],["Have a haircut","soch qirqtirmoq"],["Let your hair down","hordiq chiqarmoq"],["Make-up","grim"],["Put on make-up","grim qilmoq"],["Pattern","namuna"],["Follow a pattern","namunaga ergashmoq"],["Style","uslub"],["In style","modada"],["Have style","stili bo'lmoq"],["Taste","ta'm"],["Have good taste","yaxshi ta'mga ega"],["Trend","moda"],["Follow a trend","modani quvmoq"]],
+    "Word Patterns": [["Advise sb to do","maslahat bermoq"],["Advise against","qarshi maslahat"],["Anxious about","tashvishlangan"],["Criticise for","tanqid qilmoq"],["Insist on","talab qilmoq"],["Plenty of","ko'p"],["Prepare for","tayyorlamoq"],["Proud of","faxrlanmoq"],["Refer to","ma'no anglatmoq"],["Seem to be","bo'lib tuyulmoq"],["Stare at","qaramoq"],["Use for","ishlatmoq"],["Useful for","foydali"]],
+    "Word Formation": [["Advertise","reklama qilmoq"],["Advertisement","reklama"],["Attract","jalb qilmoq"],["Attractive","jozibador"],["Unattractive","jozibasiz"],["Beauty","chiroy"],["Beautiful","chiroyli"],["Decide","qaror qilmoq"],["Decision","qaror"],["Desire","xohlamoq"],["Enthusiastic","ishtiyoqmand"],["Enthusiasm","ishtiyoq"],["Expect","kutmoq"],["Expected","kutilgan"],["Unexpected","kutilmagan"],["Fashionable","zamonaviy"],["Unfashionable","urf bo'lmagan"],["Like","yoqtirmoq"],["Alike","o'xshash"],["Dislike","yoqtirmaslik"],["Produce","ishlab chiqarmoq"],["Product","mahsulot"],["Producer","ishlab chiqaruvchi"],["Productive","samarali"],["Similar","o'xshash"],["Dissimilar","o'xshash emas"],["Style","uslub"],["Stylish","didli"],["Unstylish","didsiz"],["Succeed","muvaffaqiyatga erishmoq"],["Success","muvaffaqiyat"],["Successful","muvaffaqiyatli"],["Use","foydalanmoq"],["Useful","foydali"],["Useless","foydasiz"]]
+  }},
+  28: { t: "Work and Business", c: {
+    "Topic": [["Employer","ish beruvchi"],["Employee","ishchi"],["Staff","xodimlar"],["Job","ish(joyi)"],["Work","ish(jarayon)"],["Career","karyera"],["Earn","ishlab topmoq"],["Win","yutmoq"],["Gain","qo'lga kiritmoq"],["Raise","oshmoq"],["Rise","ko'tarmoq"],["Wage","haftalik maosh"],["Salary","oylik maosh"],["Pay","maosh"],["Commute","ishga qatnamoq"],["Deliver","yetkazib bermoq"],["Retire","nafaqaga chiqmoq"],["Resign","ishdan bo'shamoq"],["Fire","ishdan bo'shatmoq"],["Sack","ishdan bo'shatmoq"],["Overtime","qo'shimcha ish"],["Promotion","lavozim oshishi"],["Pension","nafaqa"],["Company","kompaniya"],["Firm","firma"],["Business","biznes"],["Union","birlashma"],["Charity","xayriya"]],
+    "Phrasal Verbs": [["Back out","fikridan qaytmoq"],["Bring out","yangi mahsulot chiqarmoq"],["Close down","to'xtatmoq"],["See through","oxiriga yetkazmoq"],["See to","bilan ish ko'rmoq"],["Set to","zavq bilan boshlamoq"],["Set out","maqsadga erishish uchun boshlamoq"],["Set up","biznes boshlamoq"],["Slow down","sekinlashtirmoq"],["Speed up","tezlashtirmoq"],["Stand in for","o'rniga ishlamoq"],["Take on","ish boshlamoq"],["Take over","boshqarmoq"],["Turn down","rad etmoq"]],
+    "Phrases": [["Agreement","kelishuv"],["Reach an agreement","kelishmoq"],["Arrangement","uchrashuv"],["Make an arrangement","uchrashuv belgilamoq"],["Business","biznes"],["Do business with","biznes qilmoq"],["Business trip","biznes safari"],["Complaint","shikoyat"],["Make a complaint","shikoyat qilmoq"],["Day off","dam olish kuni"],["Decision","qaror"],["Make a decision","qaror qilmoq"],["Duty","vazifa"],["Do one's duty","vazifani bajarmoq"],["Effort","harakat"],["Make an effort","harakat qilmoq"],["Experience","tajriba"],["Gain experience","tajriba orttirmoq"],["Hold on","kuttirmoq"],["Interest","qiziqish"],["Take an interest in","qiziqmoq"],["Interview","suhbat"],["Job interview","ish suhbati"],["Apply for a job","ishga murojaat qilmoq"],["Work hard","qattiq ishlamoq"],["Out of work","ishsiz"]],
+    "Word Patterns": [["Absent from","yo'q bo'lmoq"],["Apply for","murojaat qilmoq"],["Attach to","yopishtirmoq"],["Begin doing","boshlamoq"],["Depend on","bog'liq bo'lmoq"],["Experienced in","tajribali"],["Good at","...da yaxshi"],["Qualify as","malakaga ega bo'lmoq"],["Responsible for","mas'ul bo'lmoq"],["Specialise in","ixtisoslashmoq"],["Train to do","shug'ullanmoq"],["Work as","bo'lib ishlamoq"],["Work for","uchun ishlamoq"]],
+    "Word Formation": [["Add","qo'shmoq"],["Addition","qo'shimcha"],["Apply","murojaat qilmoq"],["Application","ariza"],["Commerce","tijorat"],["Commercial","tijoratga oid"],["Dedicate","bag'ishlamoq"],["Dedication","bag'ishlov"],["Effective","samarali"],["Ineffective","samarasiz"],["Employ","ish bermoq"],["Employment","bandlik"],["Unemployment","ishsizlik"],["Profession","kasb"],["Professional","professional"],["Qualify","malaka bermoq"],["Qualification","malaka"],["Responsible","mas'uliyatli"],["Irresponsible","mas'uliyatsiz"],["Responsibility","mas'uliyat"],["Supervise","nazorat qilmoq"],["Supervisor","nazoratchi"],["Work","ish"],["Worker","ishchi"],["Workable","natija beradigan"]]
+  }}
+};
+
+// ============================================
+// APP STATE & INIT
+// ============================================
+let curUnit = 2, curCat = "Topic", curWords = [];
+
+function init() {
+  const stars = document.getElementById('stars');
+  for(let i=0; i<80; i++) {
+    const s = document.createElement('div'); s.className='star';
+    s.style.left=Math.random()*100+'%'; s.style.top=Math.random()*100+'%';
+    s.style.width=s.style.height=Math.random()*2+'px';
+    s.style.setProperty('--d',(Math.random()*3+2)+'s');
+    stars.appendChild(s);
+  }
+  const sb = document.getElementById('sidebar');
+  for(let i=2; i<=28; i+=2) {
+    const b = document.createElement('button');
+    b.className=`u-btn ${i===2?'active':''}`; b.innerText=i;
+    b.onclick=()=>loadUnit(i,b); sb.appendChild(b);
+  }
+  loadUnit(2);
+}
+
+function loadUnit(u, btn) {
+  curUnit = u; curCat = "Topic";
+  document.querySelectorAll('.u-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  const d = VOCAB[u];
+  document.getElementById('curUnit').innerText = `UNIT ${u} - ${d.t}`;
+  updateWords();
+}
+
+function updateWords() {
+  const d = VOCAB[curUnit];
+  curWords = (d && d.c[curCat]) ? d.c[curCat] : [];
+}
+
+// ============================================
+// GAMES MODAL & TABS
+// ============================================
+let activeAnimFrame = null;
+let activeEventListeners = [];
+
+function openGame(type) {
+  const m = document.getElementById('modal'), t = document.getElementById('mTitle'), b = document.getElementById('mBody');
+  m.style.display='flex'; updateWords();
+  const tabs = Object.keys(VOCAB[curUnit].c).map(c=>`<div class="tab ${c===curCat?'active':''}" onclick="changeCat('${c}','${type}')">${c}</div>`).join('');
+  
+  if(type==='flashcard') {
+    t.innerText=`Flashcard 3D - ${curCat}`;
+    b.innerHTML = tabs + `<div class="fc-scene"><div class="fc-3d" id="fc3d" onclick="flipFC()"><div class="fc-face fc-front"><div class="fc-word" id="fcW">-</div><div class="fc-hint">Bosing yoki ">" tugmasini bosing</div></div><div class="fc-face fc-back"><div class="fc-word" id="fcT">-</div><div class="fc-hint">Inglizcha</div></div></div></div><div class="fc-ctrls"><button class="nav-btn" onclick="prevFC(event)">◀</button><div class="counter" id="fcC">0/0</div><button class="nav-btn" onclick="nextFC(event)">▶</button></div><div class="prog-bar"><div class="prog-fill" id="fcP" style="width:0%"></div></div>`;
+    initFC();
+  } else if(type==='string') {
+    t.innerText=`String Match - ${curCat}`;
+    b.innerHTML = tabs + `<div class="str-cont"><div class="str-col" id="sEn"></div><div class="str-col" id="sUz"></div></div><div class="score" id="sSc">0/0</div>`;
+    initStr();
+  } else if(type==='parkour') {
+    t.innerText=`Parkour 3D (WebGL) - ${curCat}`;
+    b.innerHTML = tabs + `<div class="g3d-cont"><div id="pCanvas"></div><div class="g-word p-word" id="pW">-</div><div class="stats" id="pS" style="color:var(--neon-b)">Score: 0 | Lives: ❤️❤️❤️</div></div>`;
+    setTimeout(initParkour, 100);
+  } else if(type==='catcher') {
+    t.innerText=`Neon Catcher 3D - ${curCat}`;
+    b.innerHTML = tabs + `<div class="g3d-cont"><div id="cCanvas"><div class="catcher-hud" id="cHud">Score: 0</div></div><div class="g-word c-word" id="cW">-</div><div class="controls-hint">🖱️ Sichqoncha/Barmoq: Savatni harakatlantirish</div><div class="stats" id="cS" style="color:var(--neon-g)">Score: 0 | Lives: ❤️❤️❤️</div></div>`;
+    setTimeout(initCatcher, 150);
+  }
+}
+
+function closeGame() {
+  document.getElementById('modal').style.display='none';
+  if(activeAnimFrame) { cancelAnimationFrame(activeAnimFrame); activeAnimFrame = null; }
+  activeEventListeners.forEach(l => l.el.removeEventListener(l.type, l.fn));
+  activeEventListeners = [];
+  document.getElementById('pCanvas').innerHTML=''; 
+  document.getElementById('cCanvas').innerHTML='<div class="catcher-hud" id="cHud">Score: 0</div>';
+}
+
+function changeCat(c, type) { curCat=c; updateWords(); openGame(type); }
+
+// Flashcard
+let fcI=0, fcF=false;
+function initFC() { fcI=0; fcF=false; updFC(); }
+function updFC() {
+  if(!curWords.length) return;
+  document.getElementById('fc3d').classList.remove('flipped'); fcF=false;
+  document.getElementById('fcW').innerText=curWords[fcI][0];
+  document.getElementById('fcT').innerText=curWords[fcI][1];
+  document.getElementById('fcC').innerText=`${fcI+1}/${curWords.length}`;
+  document.getElementById('fcP').style.width=((fcI+1)/curWords.length*100)+'%';
+}
+function flipFC() { fcF=!fcF; document.getElementById('fc3d').classList.toggle('flipped'); }
+function nextFC(e) { if(e)e.stopPropagation(); if(fcI<curWords.length-1){fcI++;updFC();} }
+function prevFC(e) { if(e)e.stopPropagation(); if(fcI>0){fcI--;updFC();} }
+
+// String
+let sSel=null, sM=0;
+function initStr() {
+  sSel=null; sM=0;
+  const en=document.getElementById('sEn'), uz=document.getElementById('sUz');
+  const sh=[...curWords].sort(()=>Math.random()-.5);
+  en.innerHTML=''; uz.innerHTML='';
+  curWords.forEach(w=>{
+    const b=document.createElement('div'); b.className='str-word'; b.innerText=w[0]; b.dataset.id=w[0];
+    b.onclick=()=>{document.querySelectorAll('#sEn .str-word').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');sSel=b;};
+    en.appendChild(b);
+  });
+  sh.forEach(w=>{
+    const b=document.createElement('div'); b.className='str-word'; b.innerText=w[1]; b.dataset.id=w[0];
+    b.onclick=()=>{
+      if(!sSel) return;
+      if(sSel.dataset.id===b.dataset.id) {
+        sSel.classList.add('matched'); b.classList.add('matched'); sSel.classList.remove('selected'); sSel=null; sM++;
+        document.getElementById('sSc').innerText=`${sM}/${curWords.length}`;
+        if(sM===curWords.length) setTimeout(()=>alert('🎉 Tabriklaymiz! Barcha so\'zlarni topdingiz!'),500);
+      } else { b.classList.add('wrong'); setTimeout(()=>b.classList.remove('wrong'),500); }
+    };
+    uz.appendChild(b);
+  });
+}
+
+// Parkour 3D
+function initParkour() {
+  const cont = document.getElementById('pCanvas');
+  if(!cont) return;
+  const w=cont.clientWidth, h=400;
+  const scene = new THREE.Scene(); scene.fog=new THREE.Fog(0x0a0a2e,10,50);
+  const cam = new THREE.PerspectiveCamera(75,w/h,0.1,1000); cam.position.set(0,3,8); cam.lookAt(0,1,0);
+  const ren = new THREE.WebGLRenderer({antialias:true,alpha:true}); ren.setSize(w,h); ren.setPixelRatio(window.devicePixelRatio); cont.appendChild(ren.domElement);
+  
+  scene.add(new THREE.AmbientLight(0xffffff,0.6));
+  const dl=new THREE.DirectionalLight(0x00d4ff,1); dl.position.set(5,10,5); scene.add(dl);
+  
+  const grid = new THREE.GridHelper(100,100,0x6c5ce7,0x2a2a6e); scene.add(grid);
+  const plGeo=new THREE.PlaneGeometry(100,100); const plMat=new THREE.MeshBasicMaterial({color:0x0a0a2e,transparent:true,opacity:0.8});
+  const pl=new THREE.Mesh(plGeo,plMat); pl.rotation.x=-Math.PI/2; pl.position.y=-0.1; scene.add(pl);
+  
+  const pGeo=new THREE.BoxGeometry(1,1,1); const pMat=new THREE.MeshStandardMaterial({color:0x00d4ff,emissive:0x00d4ff,emissiveIntensity:0.5});
+  const player=new THREE.Mesh(pGeo,pMat); player.position.set(0,0.5,0); scene.add(player);
+  
+  const oGeo=new THREE.BoxGeometry(1,1.5,1); const oMat=new THREE.MeshStandardMaterial({color:0xff006e,emissive:0xff006e,emissiveIntensity:0.5});
+  const obs=new THREE.Mesh(oGeo,oMat); obs.position.set(0,0.75,-20); scene.add(obs);
+  
+  let st={y:0.5,v:0,jmp:false,oz:-20,sc:0,lv:3,words:[...curWords].sort(()=>Math.random()-.5),wi:0};
+  
+  function anim() {
+    activeAnimFrame = requestAnimationFrame(anim);
+    if(st.jmp) { st.y+=st.v; st.v-=0.02; if(st.y<=0.5){st.y=0.5;st.jmp=false;} }
+    player.position.y=st.y;
+    st.oz+=0.15; if(st.oz>5){st.oz=-20;nextPW();}
+    obs.position.z=st.oz;
+    if(st.oz>-1 && st.oz<1 && st.y<1.5) { st.lv--; st.oz=-20; updPS(); if(st.lv<=0){document.getElementById('pW').innerText='GAME OVER!';cancelAnimationFrame(activeAnimFrame);} }
+    grid.position.z=(grid.position.z+0.15)%1;
+    ren.render(scene,cam);
+  }
+  function nextPW() {
+    if(st.wi>=st.words.length){st.wi=0;st.words=[...curWords].sort(()=>Math.random()-.5);}
+    const w=st.words[st.wi]; document.getElementById('pW').innerText=w[0];
+    const ad=document.createElement('div'); ad.className='g-ans'; ad.style.cssText='display:grid;grid-template-columns:repeat(2,1fr);gap:15px;max-width:600px;margin:0 auto;';
+    const cor=w[1], wrs=curWords.filter(x=>x[0]!==w[0]).sort(()=>Math.random()-.5).slice(0,3).map(x=>x[1]);
+    [cor,...wrs].sort(()=>Math.random()-.5).forEach(a=>{
+      const b=document.createElement('button'); b.className='ans-btn'; b.innerText=a; b.style.cssText='padding:18px;background:rgba(255,255,255,0.03);border:2px solid rgba(255,255,255,0.08);border-radius:16px;color:#fff;font-size:15px;font-weight:500;cursor:pointer;transition:.3s;backdrop-filter:blur(10px);';
+      b.onmouseover=()=>{b.style.background='rgba(108,92,231,0.2)';b.style.borderColor='var(--neon-p)';b.style.transform='translateY(-3px)';};
+      b.onmouseout=()=>{b.style.background='rgba(255,255,255,0.03)';b.style.borderColor='rgba(255,255,255,0.08)';b.style.transform='none';};
+      b.onclick=()=>{
+        if(a===cor){b.style.background='rgba(0,255,136,0.2)';b.style.borderColor='var(--neon-g)';st.sc+=10;if(!st.jmp){st.jmp=true;st.v=0.25;}st.wi++;setTimeout(nextPW,400);}
+        else{b.style.background='rgba(255,0,110,0.2)';b.style.borderColor='var(--neon-r)';st.lv--;updPS();}
+      }; ad.appendChild(b);
+    });
+    const old = cont.querySelector('.g-ans'); if(old) old.remove();
+    cont.appendChild(ad);
+  }
+  function updPS() { document.getElementById('pS').innerText=`Score: ${st.sc} | Lives: ${'❤️'.repeat(Math.max(0,st.lv))}`; }
+  nextPW(); anim();
+}
+
+// ============================================
+// NEON CATCHER 3D (NEW GAME)
+// ============================================
+function initCatcher() {
+  const cont = document.getElementById('cCanvas');
+  if(!cont) return;
+  cont.innerHTML = '<div class="catcher-hud" id="cHud">Score: 0</div>';
+  
+  const w = cont.clientWidth;
+  const h = 400;
+  
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(60, w/h, 0.1, 1000);
+  cam.position.set(0, 2, 12);
+  cam.lookAt(0, -2, 0);
+  
+  const ren = new THREE.WebGLRenderer({antialias:true, alpha:true});
+  ren.setSize(w, h);
+  ren.setPixelRatio(window.devicePixelRatio);
+  cont.appendChild(ren.domElement);
+  
+  // Lighting
+  scene.add(new THREE.AmbientLight(0xffffff, 0.5));
+  const dl = new THREE.DirectionalLight(0x00ff88, 1);
+  dl.position.set(5, 10, 5);
+  scene.add(dl);
+  
+  // Background Grid
+  const gridHelper = new THREE.GridHelper(40, 40, 0x6c5ce7, 0x2a2a6e);
+  gridHelper.position.y = -5;
+  scene.add(gridHelper);
+  
+  // Player Paddle (Neon Box)
+  const paddleGeo = new THREE.BoxGeometry(2.5, 0.4, 1);
+  const paddleMat = new THREE.MeshStandardMaterial({color: 0x00ff88, emissive: 0x00ff88, emissiveIntensity: 0.6});
+  const paddle = new THREE.Mesh(paddleGeo, paddleMat);
+  paddle.position.set(0, -4, 0);
+  scene.add(paddle);
+  
+  // Game State
+  let st = {
+    sc: 0, lv: 3,
+    words: [...curWords].sort(()=>Math.random()-.5),
+    wi: 0,
+    objects: [],
+    targetX: 0,
+    isGameOver: false
+  };
+  
+  // Mouse/Touch Controls
+  const onMove = (e) => {
+    if(st.isGameOver) return;
+    const rect = cont.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const x = clientX - rect.left;
+    st.targetX = Math.max(-4, Math.min(4, (x / rect.width) * 8 - 4));
+  };
+  
+  cont.addEventListener('mousemove', onMove);
+  cont.addEventListener('touchmove', (e) => { e.preventDefault(); onMove(e); }, {passive:false});
+  
+  activeEventListeners.push(
+    {el: cont, type: 'mousemove', fn: onMove},
+    {el: cont, type: 'touchmove', fn: onMove}
+  );
+  
+  // Spawn Wave
+  function spawnWave() {
+    st.objects.forEach(o => { scene.remove(o.mesh); if(o.label) o.label.remove(); });
+    st.objects = [];
+    
+    if(st.wi >= st.words.length) { st.wi = 0; st.words = [...curWords].sort(()=>Math.random()-.5); }
+    const word = st.words[st.wi];
+    document.getElementById('cW').innerText = word[0]; // English word
+    
+    const correct = word[1];
+    const wrongs = curWords.filter(x=>x[0]!==word[0]).sort(()=>Math.random()-.5).slice(0,2).map(x=>x[1]);
+    const options = [correct, ...wrongs].sort(()=>Math.random()-.5);
+    
+    options.forEach((opt, i) => {
+      const geo = new THREE.IcosahedronGeometry(0.7, 0);
+      const mat = new THREE.MeshStandardMaterial({color: 0xff006e, emissive: 0xff006e, emissiveIntensity: 0.3, flatShading: true});
+      const mesh = new THREE.Mesh(geo, mat);
+      
+      const xPos = (i - 1) * 3; // -3, 0, 3
+      mesh.position.set(xPos, 6, 0);
+      scene.add(mesh);
+      
+      const label = document.createElement('div');
+      label.className = 'catcher-label';
+      label.innerText = opt;
+      label.style.color = '#fff';
+      cont.appendChild(label);
+      
+      st.objects.push({ mesh: mesh, label: label, text: opt, isCorrect: opt === correct });
+    });
+    
+    st.wi++;
+  }
+  
+  // Animation Loop
+  function anim() {
+    if(st.isGameOver) return;
+    activeAnimFrame = requestAnimationFrame(anim);
+    
+    // Move Paddle smoothly
+    paddle.position.x += (st.targetX - paddle.position.x) * 0.15;
+    paddle.rotation.z = (st.targetX - paddle.position.x) * -0.1;
+    
+    // Move Objects
+    let correctCaught = false;
+    let wrongCaught = false;
+    
+    for(let i=st.objects.length-1; i>=0; i--) {
+      const o = st.objects[i];
+      o.mesh.position.y -= 0.08; // Fall speed
+      o.mesh.rotation.x += 0.02;
+      o.mesh.rotation.y += 0.03;
+      
+      // Update HTML Label Position
+      const vector = new THREE.Vector3();
+      vector.setFromMatrixPosition(o.mesh.matrixWorld);
+      vector.project(cam);
+      const x = (vector.x * .5 + .5) * w;
+      const y = (-(vector.y * .5) + .5) * h;
+      o.label.style.left = x + 'px';
+      o.label.style.top = (y - 30) + 'px';
+      
+      // Collision with Paddle
+      if(o.mesh.position.y < -3.5 && o.mesh.position.y > -4.5) {
+        const dist = Math.abs(o.mesh.position.x - paddle.position.x);
+        if(dist < 1.5) {
+          if(o.isCorrect) {
+            st.sc += 10;
+            o.mesh.material.color.setHex(0x00ff88);
+            o.label.style.color = '#00ff88';
+            correctCaught = true;
+          } else {
+            st.lv--;
+            o.mesh.material.color.setHex(0x555555);
+            o.label.style.color = '#555';
+            o.label.style.textDecoration = 'line-through';
+            wrongCaught = true;
+          }
+          scene.remove(o.mesh); o.label.remove();
+          st.objects.splice(i,1);
+          updCS();
+        }
+      }
+      
+      // Missed (fell below)
+      if(o.mesh.position.y < -6) {
+        if(o.isCorrect) {
+          st.lv--; // Penalty for missing correct
+          updCS();
+        }
+        scene.remove(o.mesh); o.label.remove();
+        st.objects.splice(i,1);
+      }
+    }
+    
+    if(correctCaught || (st.objects.length === 0 && !wrongCaught)) {
+      setTimeout(spawnWave, 500);
+    } else if(wrongCaught && st.objects.length === 0) {
+      setTimeout(spawnWave, 500);
+    }
+    
+    if(st.lv <= 0) {
+      st.isGameOver = true;
+      document.getElementById('cHud').innerText = 'GAME OVER! Score: ' + st.sc;
+      document.getElementById('cW').innerText = '';
+      cancelAnimationFrame(activeAnimFrame);
+    }
+    
+    ren.render(scene, cam);
+  }
+  
+  function updCS() { 
+    document.getElementById('cS').innerText = `Score: ${st.sc} | Lives: ${'❤️'.repeat(Math.max(0,st.lv))}`; 
+    if(!st.isGameOver) document.getElementById('cHud').innerText = `Score: ${st.sc}`;
+  }
+  
+  spawnWave();
+  anim();
+}
+
+init();
+</script>
+</body>
+</html>
